@@ -254,6 +254,33 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 .save-btn { background: var(--green); color: #fff; border: none; border-radius: 6px; padding: 6px 16px; cursor: pointer; font-size: 12px; font-weight: 600; }
 .report-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color 0.15s; margin-bottom: 8px; }
 .report-item:hover, .report-item.active { border-color: var(--green); }
+
+/* ── HAMBURGER ── */
+.hamburger { display: none; background: none; border: none; cursor: pointer; color: var(--text); padding: 6px; }
+.hamburger svg { display: block; }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; }
+.sidebar-overlay.open { display: block; }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  body { overflow: auto; }
+  #app.visible { flex-direction: column; position: static; overflow: auto; }
+  .sidebar { position: fixed; top: 0; left: -240px; width: 240px; height: 100vh; z-index: 200; transition: left 0.25s; }
+  .sidebar.open { left: 0; }
+  .hamburger { display: flex; align-items: center; justify-content: center; }
+  .main { overflow: auto; height: auto; min-height: 100vh; }
+  .content { overflow: visible; padding: 12px; }
+  .topbar { padding: 10px 14px; gap: 8px; }
+  .topbar-left h1 { font-size: 15px; }
+  .topbar-left p { font-size: 11px; }
+  .kpi-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .kpi-value { font-size: 18px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .compare-grid { grid-template-columns: repeat(2,1fr) !important; }
+  .demo-grid { grid-template-columns: 1fr !important; }
+  .score-cols { grid-template-columns: 1fr !important; }
+  .login-box { width: 90%; padding: 28px 20px; }
+}
 </style>
 </head>
 <body>
@@ -280,9 +307,10 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 </div>
 
 <!-- APP -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 <div id="app">
   <!-- SIDEBAR -->
-  <div class="sidebar">
+  <div class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <div class="brand"><span class="live-dot"></span>JE Launch 2026</div>
       <div class="sub">Jorge Espinosa · Respaldo</div>
@@ -294,15 +322,6 @@ tr:hover td { background: rgba(255,255,255,0.02); }
       </div>
       <div class="nav-item" onclick="nav('campanas',this)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Campañas
-      </div>
-      <div class="nav-item" onclick="nav('demograficos',this)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10z"/></svg>Demográficos
-      </div>
-      <div class="nav-item" onclick="nav('leads',this)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Leads
-      </div>
-      <div class="nav-item" onclick="nav('scores',this)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Score Leads
       </div>
       <div class="nav-item" onclick="nav('conector',this)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Conector Tech
@@ -332,9 +351,14 @@ tr:hover td { background: rgba(255,255,255,0.02); }
   <!-- MAIN -->
   <div class="main">
     <div class="topbar">
-      <div class="topbar-left">
-        <h1 id="page-title">Dashboard General</h1>
-        <p id="page-sub">Lanzamiento Semilla · Jun 29, 2026 · Jorge Espinosa 2026 - Respaldo</p>
+      <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+        <button class="hamburger" onclick="toggleSidebar()" aria-label="Menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-left">
+          <h1 id="page-title">Dashboard General</h1>
+          <p id="page-sub">Lanzamiento Semilla · Jun 29, 2026 · Jorge Espinosa 2026 - Respaldo</p>
+        </div>
       </div>
       <div class="topbar-right">
         <span style="font-size:11px;color:var(--text-3)" id="last-updated">Datos: Jun 29, 2026</span>
@@ -470,8 +494,8 @@ tr:hover td { background: rgba(255,255,255,0.02); }
         </div>
       </div>
 
-      <!-- ─── DEMOGRÁFICOS ──────────────────────────────── -->
-      <div class="panel" id="panel-demograficos">
+      <!-- ─── DEMOGRÁFICOS (removed) ───────────────────── -->
+      <div class="panel" id="panel-demograficos" style="display:none!important">
         <div class="demo-grid">
           <div class="demo-card">
             <div class="demo-title">Género · Gasto & CTR</div>
@@ -515,8 +539,8 @@ tr:hover td { background: rgba(255,255,255,0.02); }
         </div>
       </div>
 
-      <!-- ─── LEADS ──────────────────────────────────────── -->
-      <div class="panel" id="panel-leads">
+      <!-- ─── LEADS (removed) ─────────────────────────── -->
+      <div class="panel" id="panel-leads" style="display:none!important">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
           <div class="section-title" style="margin-bottom:0">Leads del Lanzamiento (68)</div>
           <div style="display:flex;gap:8px;">
@@ -532,8 +556,8 @@ tr:hover td { background: rgba(255,255,255,0.02); }
         <div style="font-size:11px;color:var(--text-3);text-align:center;padding:4px 0">Mostrando 20 leads de muestra · Los datos reales se cargan via integración Meta Lead Ads</div>
       </div>
 
-      <!-- ─── SCORE LEADS ────────────────────────────────── -->
-      <div class="panel" id="panel-scores">
+      <!-- ─── SCORE LEADS (removed) ──────────────────────── -->
+      <div class="panel" id="panel-scores" style="display:none!important">
         <!-- FUNNEL -->
         <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:20px;">
           <div class="demo-card">
@@ -966,16 +990,20 @@ function showDayDetail(key) {
 
 // ── AUTH ──────────────────────────────────────────
 const U = 'JORGE ESPINOSA', P = 'LanzamientoSemilla08';
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  renderReports(); openReport(0);
+  renderLeads('all');
+  updateCompareCards();
+  setTimeout(renderLineChart, 50);
+}
 function doLogin() {
   const u = document.getElementById('login-user').value.trim().toUpperCase();
   const p = document.getElementById('login-pass').value;
   if (u === U && p === P) {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').classList.add('visible');
-    renderReports(); openReport(0);
-    renderLeads('all');
-    updateCompareCards();
-    setTimeout(renderLineChart, 50);
+    localStorage.setItem('je_auth', '1');
+    showApp();
   } else {
     const e = document.getElementById('login-error');
     e.textContent = 'Usuario o contraseña incorrectos.';
@@ -985,19 +1013,25 @@ function doLogin() {
 }
 ['login-user','login-pass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); }));
 function logout() {
+  localStorage.removeItem('je_auth');
   document.getElementById('app').classList.remove('visible');
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('login-user').value = '';
   document.getElementById('login-pass').value = '';
+}
+if (localStorage.getItem('je_auth') === '1') showApp();
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('open');
 }
 
 // ── TABS ──────────────────────────────────────────
 const TITLES = {
   dashboard:    ['Dashboard General', 'Lanzamiento Semilla · Jun 29, 2026 · Jorge Espinosa 2026 - Respaldo'],
   campanas:     ['Campañas JE', 'Lanzamiento Semilla — 3 campañas activas'],
-  demograficos: ['Demográficos', 'País, edad y género · Todo el período'],
-  leads:        ['Leads', '68 leads del lanzamiento — datos reales Meta Ads'],
-  scores:       ['Score Leads', 'Clasificación: Descalificados · Calificados · Super Calificados'],
   conector:     ['Conector Tech', 'Enviás leads → Recibís scores'],
   informes:     ['Informes Diarios', 'Historial de análisis del lanzamiento'],
 };
